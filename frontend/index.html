@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>ParkEase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/app/styles.css?v=20" />
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#/" id="brand-link" data-link>ParkEase</a>
+    <nav id="nav" class="nav" hidden>
+      <!-- User navigation -->
+      <a href="#/home" data-link data-nav="home" class="nav-user">Home</a>
+      <a href="#/vehicles" data-link data-nav="vehicles" class="nav-user">Vehicles</a>
+      <a href="#/book" data-link data-nav="book" class="nav-user">Book</a>
+      <a href="#/reservations" data-link data-nav="reservations" class="nav-user">My bookings</a>
+      <!-- Admin navigation -->
+      <a href="#/gate" data-link data-nav="gate" class="nav-admin" hidden>Gate scan</a>
+      <a href="#/bookings" data-link data-nav="bookings" class="nav-admin" hidden>All bookings</a>
+      <a href="#/admin" data-link data-nav="admin" class="nav-admin" hidden>Live occupancy</a>
+      <a href="#/admin/maintenance" data-link data-nav="maintenance" class="nav-admin" hidden>Maintenance</a>
+      <a href="#/admin/slots" data-link data-nav="add-slot" class="nav-admin" hidden>Add slot</a>
+    </nav>
+    <div id="user-chip" class="user-chip" hidden>
+      <span id="user-label"></span>
+      <button type="button" id="logout-btn" class="btn ghost small">Log out</button>
+    </div>
+  </header>
+
+  <main id="app" class="shell"></main>
+  <div id="toast" class="toast" hidden></div>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="/app/app.js?v=20" type="module"></script>
+</body>
+</html>
