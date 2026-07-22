@@ -1,18 +1,44 @@
-# ParkEase — Smart Parking Reservation & Management System
+# ParkEase
 
-Backend API built with FastAPI.
+Smart parking reservation and gate management system.
+
+Drivers book a bay from a theatre-style floor map, get a QR code, check in/out at the gate, and pay a flat fee by scanning a UPI QR. Admins manage occupancy, maintenance, and payment confirmation.
+
+**Stack:** FastAPI · PostgreSQL · SQLAlchemy · Alembic · JWT · vanilla JS SPA
+
+## Features
+
+- **Auth** — JWT login for drivers and admins
+- **Vehicles** — register bike / car / SUV / EV
+- **Floor map booking** — Floor 1 (two-wheelers), Floor 2 (four-wheelers)
+- **Soft hold + countdown** — selecting a bay holds it ~60s so others can’t take it
+- **QR gate flow** — check-in / check-out by scanning booking QR
+- **Tiered flat fees**
+  - Under 5h → ₹10  
+  - 5–10h → ₹20  
+  - 10–24h → ₹30  
+  - Max stay under 24 hours (book up to 23h)
+- **UPI checkout** — scan QR to pay; admin confirms **Payment done**
+- **Admin tools** — live occupancy (plate, driver, check-in/out), maintenance, add slot, all bookings
 
 ## Setup
 
 ```bash
 cd ParkEase
 python3 -m venv venv
-source venv/bin/activate
+source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env   # edit DATABASE_URL, SECRET_KEY, admin credentials
+cp .env.example .env
 ```
 
-Create the database (PostgreSQL), then migrate:
+Edit `.env`:
+
+- `DATABASE_URL` — PostgreSQL connection string  
+- `SECRET_KEY` — long random string  
+- `UPI_VPA` — your UPI ID for payment QR (e.g. `name@upi`)  
+- Optional: `ADMIN_EMAIL` / `ADMIN_PASSWORD`
+
+Create the database, then migrate:
 
 ```bash
 alembic upgrade head
@@ -24,40 +50,38 @@ alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
-- **App UI:** http://127.0.0.1:8000/app/
-- Swagger docs: http://127.0.0.1:8000/docs
+| Link | URL |
+|------|-----|
+| App UI | http://127.0.0.1:8000/app/ |
+| API docs | http://127.0.0.1:8000/docs |
 
-Default admin (from `.env`): `admin@parkease.com` / `admin123`
+Default admin (from `.env.example`): `admin@parkease.com` / `admin123`  
+Change before any real use. On startup, admin is seeded if missing.
 
-On startup, an admin user is created from `.env` if none exists (`ADMIN_EMAIL` / `ADMIN_PASSWORD`).
+## Demo flow (UI)
 
-## Quick demo (Swagger)
-
-1. **Login** as admin (`/auth/login`) — use form fields: username = email, password = your admin password. Click **Authorize** and paste the token.
-2. **Create a parking slot** — `POST /parking-slots/`
-3. **Register** a normal user — `POST /auth/register`
-4. Login as that user, **add a vehicle** — `POST /vehicles/`
-5. **Reserve** — `POST /reservations/` with `vehicle_id`, `slot_id`, `reservation_start`, `duration_hours` (1/2/4/6/12)
-6. **Get QR** — `GET /reservations/{id}/qr`
-7. After start time: **check-in** / **check-out** with `qr_token`
-8. **Pay** — `POST /billing/reservations/{id}/pay`
-9. Admin **dashboard** — `GET /dashboard/stats`
+1. Open `/app/` → register a **user** (or log in as admin for gate tools).
+2. **Vehicles** → add a bike (Floor 1) or car (Floor 2).
+3. **Book** → tap a green bay (hold timer starts) → confirm booking.
+4. **My bookings** → show QR at the gate.
+5. Log in as **admin** → **Gate scan** → find token → Check in → later Check out.
+6. Checkout page shows **UPI QR** → driver pays → admin taps **Payment done**.
+7. **Live occupancy** → see plate, driver, check-in/out per bay.
 
 ## Project layout
 
 ```
 app/
-  auth/          # password hashing, JWT, dependencies
-  models/        # SQLAlchemy models
-  schemas/       # Pydantic schemas
-  routers/       # HTTP endpoints
-  services/      # business logic
-  utils/         # QR + datetime helpers
+  auth/       # JWT, password hashing, dependencies
+  models/     # SQLAlchemy models
+  schemas/    # Pydantic schemas
+  routers/    # HTTP endpoints
+  services/   # business logic
+  utils/      # QR + billing helpers
+frontend/     # SPA (Book, Gate, Admin, Pay)
+alembic/      # DB migrations
 ```
 
-## Default admin (from .env.example)
+## Security note
 
-- Email: `admin@parkease.local`
-- Password: `admin123`
-
-Change these before any real deployment.
+Never commit `.env`. Only `.env.example` belongs in git.
